@@ -1,0 +1,58 @@
+@startuml
+title Cas d'utilisation - Jeu de Combat RPG
+
+left to right direction
+skinparam actorStyle awesome
+
+actor "Joueur humain" as Joueur
+actor "Système de combat" as System
+
+rectangle "Jeu de Combat RPG (console)" {
+  usecase "Créer un personnage" as UC_CREER
+  usecase "Choisir un type de personnage" as UC_TYPE
+  usecase "Équiper ou changer d'arme" as UC_ARME
+  usecase "Voir les statistiques" as UC_STATS
+  usecase "Lancer un combat" as UC_COMBAT
+  usecase "Attaquer" as UC_ATTAQUE
+  usecase "Se défendre" as UC_DEFENSE
+  usecase "Utiliser une compétence spéciale" as UC_COMPETENCE
+  usecase "Se soigner" as UC_SOIN
+  usecase "Terminer le combat" as UC_FIN
+  usecase "Gagner de l'expérience" as UC_XP
+  usecase "Monter de niveau" as UC_NIVEAU
+  usecase "Consulter l'historique des combats" as UC_HISTORIQUE
+}
+
+Joueur --> UC_CREER
+Joueur --> UC_ARME
+Joueur --> UC_STATS
+Joueur --> UC_COMBAT
+Joueur --> UC_HISTORIQUE
+
+System --> UC_FIN
+
+UC_CREER ..> UC_TYPE : <<include>>
+UC_CREER ..> UC_ARME : <<include>>
+
+UC_COMBAT ..> UC_ATTAQUE : <<include>>
+UC_COMBAT ..> UC_DEFENSE : <<include>>
+UC_COMBAT ..> UC_COMPETENCE : <<include>>
+UC_COMBAT ..> UC_FIN : <<include>>
+
+UC_SOIN ..> UC_COMBAT : <<extend>>
+
+UC_FIN ..> UC_XP : <<include>>
+UC_XP ..> UC_NIVEAU : <<extend>>
+
+note right of UC_SOIN
+  Action disponible seulement si le personnage
+  implémente Soignable et possède la ressource
+  nécessaire (mana ou foi).
+end note
+
+note bottom of UC_NIVEAU
+  La montée de niveau est automatique
+  dès que l'expérience dépasse le seuil.
+end note
+
+@enduml

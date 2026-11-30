@@ -1,0 +1,67 @@
+@startuml
+title Sequence - Deroulement d'un combat
+
+participant "JeuRpgConsole" as Console
+participant "Combat" as Combat
+participant "SelecteurActionConsole" as SelecteurJoueur
+participant "SelecteurActionAleatoire" as SelecteurIA
+participant "Soignable (interface)" as Soignable
+participant "Personnage" as Personnage
+
+Console -> Combat : demarrer()
+
+loop tant que les deux combattants sont vivants
+  Combat -> Combat : estTermine()
+
+  alt tour du joueur humain
+    Combat -> SelecteurJoueur : choisirAction(acteur)
+    SelecteurJoueur --> Combat : action
+
+    alt action = ATTAQUER
+      Combat -> Personnage : attaquer(cible, hasard)
+      Personnage -> Personnage : subirDegats(montant, ignoreDefense)
+    else action = DEFENDRE
+      Combat -> Personnage : seDefendre()
+    else action = COMPETENCE_SPECIALE
+      Combat -> SelecteurJoueur : choisirCompetence(acteur)
+      SelecteurJoueur --> Combat : competence
+      Combat -> Personnage : peutUtiliserCompetence(competence)
+      Combat -> Personnage : utiliserCompetenceSpeciale(cible)
+    else action = SOIGNER
+      Combat -> Soignable : peutSoigner(acteur)
+      Combat -> Soignable : soigner(acteur)
+      Soignable -> Personnage : appliquerSoin(acteur, montant)
+    end
+  else tour de l'IA
+    Combat -> SelecteurIA : choisirAction(acteur)
+    SelecteurIA --> Combat : action
+
+    alt action = ATTAQUER
+      Combat -> Personnage : attaquer(cible, hasard)
+      Personnage -> Personnage : subirDegats(montant, ignoreDefense)
+    else action = DEFENDRE
+      Combat -> Personnage : seDefendre()
+    else action = COMPETENCE_SPECIALE
+      Combat -> SelecteurIA : choisirCompetence(acteur)
+      SelecteurIA --> Combat : competence
+      Combat -> Personnage : peutUtiliserCompetence(competence)
+      Combat -> Personnage : utiliserCompetenceSpeciale(cible)
+    else action = SOIGNER
+      Combat -> Soignable : peutSoigner(acteur)
+      Combat -> Soignable : soigner(acteur)
+      Soignable -> Personnage : appliquerSoin(acteur, montant)
+    end
+  end
+
+  Combat -> Personnage : regenererEndurance()
+end
+
+Combat -> Combat : terminer()
+
+note over Combat, Personnage
+  Combat ne connaît que les contrats SelecteurAction
+  et la classe abstraite Personnage : les classes
+  concrètes restent interchangeables.
+end note
+
+@enduml

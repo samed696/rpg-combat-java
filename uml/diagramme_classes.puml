@@ -1,0 +1,473 @@
+@startuml
+title Diagramme de classes - Jeu de Combat RPG
+
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam arrowThickness 1
+
+package interfaces {
+  interface Soignable {
+    + peutSoigner(cible : Personnage) : boolean
+    + soigner(cible : Personnage) : int
+  }
+
+  interface Magique {
+    + getMana() : int
+    + getManaMax() : int
+    + peutLancerSort(sort : Competence) : boolean
+    + lancerSort(sort : Competence, cible : Personnage) : int
+  }
+
+  interface SelecteurAction {
+    + choisirAction(acteur : Personnage) : ActionCombat
+    + choisirCompetence(acteur : Personnage) : Competence
+  }
+}
+
+package model {
+  enum ActionCombat {
+    ATTAQUER
+    DEFENDRE
+    COMPETENCE_SPECIALE
+    SOIGNER
+  }
+
+  enum TypePersonnage {
+    GUERRIER
+    MAGE
+    ARCHER
+    PALADIN
+  }
+
+  enum TypeRessource {
+    MANA
+    ENDURANCE
+    FOI
+  }
+
+  enum TypeCompetence {
+    ATTAQUE
+    SOIN
+  }
+
+  abstract class Personnage {
+    - nom : String
+    - pointsVie : int
+    - pointsVieMax : int
+    - force : int
+    - defense : int
+    - niveau : int
+    - experience : int
+    - experienceSuivante : int
+    - endurance : int
+    - enduranceMax : int
+    - arme : Arme
+    - competences : List~Competence~
+    - enDefense : boolean
+    --
+    # Personnage(nom : String)
+    # Personnage(nom : String, pointsVieMax : int, force : int, defense : int, enduranceMax : int)
+    --
+    + {abstract} getClasse() : String
+    # {abstract} calculerBonusClasse() : int
+    + {abstract} utiliserCompetenceSpeciale(cible : Personnage) : void
+    + attaquer(cible : Personnage, hasard : util.Hasard) : int
+    + seDefendre() : void
+    + subirDegats(montant : int) : int
+    + subirDegats(montant : int, ignoreDefense : boolean) : int
+    # appliquerSoin(cible : Personnage, montant : int) : int
+    + consommerEndurance(montant : int) : void
+    + regenererEndurance() : void
+    # peutUtiliser(competence : Competence) : boolean
+    + peutUtiliserCompetence(competence : Competence) : boolean
+    + ajouterExperience(montant : int) : boolean
+    # verifierNiveauSuivant() : boolean
+    + equiperArme(arme : Arme) : void
+    # ajouterCompetence(competence : Competence) : void
+    # trouverCompetence(nom : String) : Competence
+    # frapperAvecCompetence(cible : Personnage, competence : Competence, ignoreDefense : boolean) : int
+    + getDefenseTotale() : int
+    + estVivant() : boolean
+    + getStatistiques() : String
+    + getNom() : String
+    + getPointsVie() : int
+    + getPointsVieMax() : int
+    + getForce() : int
+    + getDefense() : int
+    + getNiveau() : int
+    + getExperience() : int
+    + getEndurance() : int
+    + getArme() : Arme
+    + getCompetences() : List~Competence~
+    + isEnDefense() : boolean
+    + toString() : String
+  }
+
+  abstract class PersonnageMagique {
+    - mana : int
+    - manaMax : int
+    --
+    # PersonnageMagique(nom : String, pointsVieMax : int, force : int, defense : int, manaMax : int)
+    --
+    + getMana() : int
+    + getManaMax() : int
+    + peutLancerSort(sort : Competence) : boolean
+    + lancerSort(sort : Competence, cible : Personnage) : int
+    # consommerMana(montant : int) : void
+    # peutUtiliser(competence : Competence) : boolean
+  }
+
+  class Guerrier {
+    + Guerrier(nom : String)
+    + Guerrier(nom : String, arme : Arme)
+    --
+    + getClasse() : String
+    # calculerBonusClasse() : int
+    + utiliserCompetenceSpeciale(cible : Personnage) : void
+    + toString() : String
+  }
+
+  class Paladin {
+    - foi : int
+    - foiMax : int
+    --
+    + Paladin(nom : String)
+    + Paladin(nom : String, foiMax : int)
+    --
+    + getClasse() : String
+    # calculerBonusClasse() : int
+    # peutUtiliser(competence : Competence) : boolean
+    + utiliserCompetenceSpeciale(cible : Personnage) : void
+    + peutSoigner(cible : Personnage) : boolean
+    + soigner(cible : Personnage) : int
+    + getFoi() : int
+    + getFoiMax() : int
+    + toString() : String
+  }
+
+  class Archer {
+    + Archer(nom : String)
+    + Archer(nom : String, arme : Arme)
+    --
+    + getClasse() : String
+    # calculerBonusClasse() : int
+    + utiliserCompetenceSpeciale(cible : Personnage) : void
+    + toString() : String
+  }
+
+  class Mage {
+    + Mage(nom : String)
+    + Mage(nom : String, manaMax : int)
+    --
+    + getClasse() : String
+    # calculerBonusClasse() : int
+    + utiliserCompetenceSpeciale(cible : Personnage) : void
+    + peutSoigner(cible : Personnage) : boolean
+    + soigner(cible : Personnage) : int
+    + toString() : String
+  }
+
+  class Arme {
+    - nom : String
+    - bonusAttaque : int
+    - bonusDefense : int
+    --
+    + Arme(nom : String)
+    + Arme(nom : String, bonusAttaque : int, bonusDefense : int)
+    --
+    + getNom() : String
+    + getBonusAttaque() : int
+    + getBonusDefense() : int
+    + toString() : String
+  }
+
+  class Competence {
+    - nom : String
+    - description : String
+    - puissance : int
+    - cout : int
+    - typeRessource : TypeRessource
+    - typeCompetence : TypeCompetence
+    - utilisationsMax : int
+    - utilisationsRestantes : int
+    --
+    + Competence(nom : String, puissance : int)
+    + Competence(nom : String, description : String, puissance : int, cout : int, typeRessource : TypeRessource, utilisationsMax : int)
+    + Competence(nom : String, description : String, puissance : int, cout : int, typeRessource : TypeRessource, utilisationsMax : int, typeCompetence : TypeCompetence)
+    --
+    + peutEtreUtilisee(ressourceDisponible : int) : boolean
+    + consommerUtilisation() : void
+    + reinitialiser() : void
+    + getNom() : String
+    + getDescription() : String
+    + getPuissance() : int
+    + getCout() : int
+    + getTypeRessource() : TypeRessource
+    + estSoin() : boolean
+    + getTypeCompetence() : TypeCompetence
+    + getUtilisationsMax() : int
+    + getUtilisationsRestantes() : int
+    + toString() : String
+  }
+
+  class Joueur {
+    - pseudo : String
+    - personnage : Personnage
+    - victoires : int
+    - defaites : int
+    --
+    + Joueur(pseudo : String)
+    + Joueur(pseudo : String, personnage : Personnage)
+    --
+    + definirPersonnage(personnage : Personnage) : void
+    + enregistrerResultat(resultat : combat.ResultatCombat) : void
+    + getPseudo() : String
+    + getPersonnage() : Personnage
+    + getVictoires() : int
+    + getDefaites() : int
+    + toString() : String
+  }
+}
+
+package combat {
+  class Combat {
+    - premier : Personnage
+    - second : Personnage
+    - selecteurPremier : SelecteurAction
+    - selecteurSecond : SelecteurAction
+    - hasard : util.Hasard
+    - nombreTours : int
+    - journal : List~String~
+    --
+    + Combat(joueur : model.Joueur, adversaire : Personnage, selecteurJoueur : SelecteurAction, hasard : util.Hasard)
+    + Combat(premier : Personnage, second : Personnage, selecteurPremier : SelecteurAction, selecteurSecond : SelecteurAction, hasard : util.Hasard)
+    --
+    + demarrer() : ResultatCombat
+    + getJournal() : List~String~
+    - jouerTour(attaquant : Personnage, cible : Personnage, selecteur : SelecteurAction) : void
+    - terminer() : ResultatCombat
+    - estTermine() : boolean
+    - {static} reinitialiserCompetences(personnage : Personnage) : void
+    - {static} extrairePersonnage(joueur : model.Joueur) : Personnage
+  }
+
+  class ResultatCombat {
+    - {final} vainqueur : Personnage
+    - {final} perdant : Personnage
+    - {final} nombreTours : int
+    - {final} experienceGagnee : int
+    - {final} monteeDeNiveau : boolean
+    - {final} journal : List~String~
+    --
+    + ResultatCombat(vainqueur : Personnage, perdant : Personnage, nombreTours : int, experienceGagnee : int, monteeDeNiveau : boolean, journal : List~String~)
+    --
+    + getVainqueur() : Personnage
+    + getPerdant() : Personnage
+    + getNombreTours() : int
+    + getExperienceGagnee() : int
+    + isMonteeDeNiveau() : boolean
+    + getJournal() : List~String~
+    + getResume() : String
+  }
+}
+
+package service {
+  class FabriquePersonnage {
+    --
+    + {static} creer(type : TypePersonnage, nom : String) : Personnage
+    + {static} creerAdversaireAleatoire(hasard : util.Hasard) : Personnage
+    - FabriquePersonnage()
+  }
+
+  class HistoriqueCombat {
+    - combats : List~ResultatCombat~
+    --
+    + ajouter(resultat : ResultatCombat) : void
+    + ajouter(joueur : model.Joueur, resultat : ResultatCombat) : void
+    + getCombats() : List~ResultatCombat~
+    + getResume() : String
+  }
+
+  class SelecteurActionAleatoire {
+    - hasard : util.Hasard
+    --
+    + SelecteurActionAleatoire(hasard : util.Hasard)
+    --
+    + choisirAction(acteur : Personnage) : ActionCombat
+    + choisirCompetence(acteur : Personnage) : Competence
+    - aCompetenceUtilisable(acteur : Personnage) : boolean
+  }
+}
+
+package main {
+  class JeuRpgConsole {
+    - clavier : util.Clavier
+    - joueur : model.Joueur
+    - historique : HistoriqueCombat
+    - hasard : util.Hasard
+    --
+    + JeuRpgConsole()
+    + JeuRpgConsole(hasard : util.Hasard)
+    + {static} main(args : String[]) : void
+    + demarrer() : void
+    - demanderPseudo() : void
+    - afficherMenu() : void
+    - traiterChoix(choix : int) : void
+    - creerPersonnage() : void
+    - creerPersonnageInvite() : Personnage
+    - demanderType(titre : String) : TypePersonnage
+    - equiperArmeChoisie(personnage : Personnage) : void
+    - voirStatistiques() : void
+    - lancerCombat(contreIA : boolean) : void
+    - voirHistorique() : void
+    - afficherResultat(resultat : ResultatCombat) : void
+    - lireNom(message : String) : String
+  }
+
+  class SelecteurActionConsole {
+    - clavier : util.Clavier
+    --
+    + SelecteurActionConsole(clavier : util.Clavier)
+    --
+    + choisirAction(acteur : Personnage) : ActionCombat
+    + choisirCompetence(acteur : Personnage) : Competence
+    - aCompetenceUtilisable(acteur : Personnage) : boolean
+    - libelleAction(action : ActionCombat) : String
+  }
+}
+
+package util {
+  class Clavier {
+    - scanner : Scanner
+    --
+    + Clavier()
+    + lireTexte(message : String) : String
+    + lireEntier(message : String, min : int, max : int) : int
+    + lireEntierPositif(message : String) : int
+  }
+
+  class Validateurs {
+    --
+    + {static} texteObligatoire(valeur : String) : String
+    + {static} entierEntre(valeur : int, min : int, max : int) : int
+    - Validateurs()
+  }
+
+  class Hasard {
+    - random : Random
+    --
+    + Hasard()
+    + Hasard(graine : long)
+    + entre(min : int, max : int) : int
+    + probabilite(seuil : double) : boolean
+  }
+
+  class ConstantesJeu {
+    --
+    + {static} {final} POINTS_VIE_DE_BASE : int = 100
+    + {static} {final} FORCE_DE_BASE : int = 10
+    + {static} {final} DEFENSE_DE_BASE : int = 5
+    + {static} {final} ENDURANCE_DE_BASE : int = 6
+    + {static} {final} NIVEAU_INITIAL : int = 1
+    + {static} {final} EXPERIENCE_INITIALE : int = 0
+    + {static} {final} ARME_PAR_DEFAUT : String = "Mains nues"
+    + {static} {final} DEGATS_MINIMUM : int = 1
+    + {static} {final} BONUS_HASARD_MAX : int = 4
+    + {static} {final} BONUS_DEFENSE : int = 3
+    + {static} {final} REGEN_ENDURANCE : int = 2
+    + {static} {final} EXPERIENCE_DE_BASE : int = 50
+    + {static} {final} EXPERIENCE_PAR_NIVEAU_ENNEMI : int = 10
+    + {static} {final} SEUIL_EXPERIENCE_DE_BASE : int = 100
+    + {static} {final} SEUIL_EXPERIENCE_PAR_NIVEAU : int = 50
+    + {static} {final} GAIN_PV_MAX : int = 5
+    + {static} {final} GAIN_FORCE : int = 2
+    + {static} {final} GAIN_DEFENSE : int = 1
+    - ConstantesJeu()
+  }
+
+  note right of Hasard
+    Encapsule java.util.Random.
+    Le constructeur avec graine rend les tests déterministes.
+  end note
+
+  note bottom of SelecteurActionAleatoire
+    Ne propose SOIGNER que si peutSoigner()
+    est vrai, et ne propose comme attaque speciale
+    que les competences TypeCompetence.ATTAQUE.
+    SelecteurActionConsole applique la meme regle.
+  end note
+}
+
+package test {
+  class TestsRpg <<test>> {
+    - {static} nombreTests : int
+    --
+    + {static} main(args : String[]) : void
+    - {static} verifier(condition : boolean, message : String) : void
+    - {static} doitEchouer(action : Runnable, message : String) : void
+    - {static} testCreationPersonnage() : void
+    - {static} testSurchargeConstructeurs() : void
+    - {static} testAttaqueEtDegats() : void
+    - {static} testDefense() : void
+    - {static} testSoinSansDepassement() : void
+    - {static} testCompetencesSpeciales() : void
+    - {static} testExperienceEtNiveau() : void
+    - {static} testVictoireEtDefaite() : void
+    - {static} testValidations() : void
+    - {static} testPolymorphisme() : void
+    - {static} testStrategieIA() : void
+    - {static} testSelecteurConsole() : void
+  }
+}
+
+' Heritage
+Personnage <|-- PersonnageMagique
+Personnage <|-- Guerrier
+Personnage <|-- Archer
+Guerrier <|-- Paladin
+PersonnageMagique <|-- Mage
+
+' Interfaces
+PersonnageMagique ..|> Magique
+Mage ..|> Soignable
+Paladin ..|> Soignable
+SelecteurActionConsole ..|> SelecteurAction
+SelecteurActionAleatoire ..|> SelecteurAction
+
+' Associations
+Personnage o-- Arme
+Personnage *-- Competence
+Competence --> TypeRessource
+Competence --> TypeCompetence
+Joueur --> Personnage
+Joueur ..> ResultatCombat
+Combat --> Personnage : participants
+Combat --> SelecteurAction : strategies
+Combat --> Hasard
+Combat ..> ResultatCombat : cree
+ResultatCombat --> Personnage
+HistoriqueCombat o-- ResultatCombat
+HistoriqueCombat ..> Joueur
+FabriquePersonnage ..> Personnage : cree
+FabriquePersonnage ..> TypePersonnage
+FabriquePersonnage ..> Hasard
+JeuRpgConsole --> Clavier
+JeuRpgConsole --> Joueur
+JeuRpgConsole --> FabriquePersonnage
+JeuRpgConsole --> Combat
+JeuRpgConsole --> HistoriqueCombat
+JeuRpgConsole --> SelecteurActionConsole
+JeuRpgConsole ..> ResultatCombat
+SelecteurActionConsole --> Clavier
+SelecteurActionConsole --> Competence
+SelecteurActionAleatoire --> Competence
+TestsRpg ..> FabriquePersonnage
+TestsRpg ..> Combat
+TestsRpg ..> Hasard
+
+note bottom of Personnage
+  Classe abstraite : encapsulation, abstraction
+  et template method via calculerBonusClasse().
+end note
+
+@enduml

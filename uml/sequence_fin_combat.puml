@@ -1,0 +1,37 @@
+@startuml
+title Sequence - Fin de combat, experience et historique
+
+participant "Combat" as Combat
+participant "ResultatCombat" as Resultat
+participant "Joueur (model)" as Joueur
+participant "Personnage" as Personnage
+participant "HistoriqueCombat" as Historique
+participant "JeuRpgConsole" as Console
+
+Combat -> Combat : terminer()
+
+Combat -> Personnage : ajouterExperience(experienceGagnee)
+Personnage -> Personnage : verifierNiveauSuivant()
+Personnage --> Combat : monteeDeNiveau
+
+Combat -> Resultat : new ResultatCombat(vainqueur, perdant, nombreTours, experienceGagnee, monteeDeNiveau, journal)
+Resultat --> Combat : resultat
+
+Combat --> Console : resultat
+
+Console -> Joueur : enregistrerResultat(resultat)
+Joueur -> Joueur : victoires++ ou defaites++
+
+Console -> Historique : ajouter(joueur, resultat)
+
+Console -> Console : afficherResultat(resultat)
+Console -> Resultat : getResume()
+Resultat --> Console : resume
+
+note over Combat, Historique
+  L'expérience est attribuée au vainqueur avant
+  la création du ResultatCombat, afin que le
+  booléen monteeDeNiveau soit exact dans le rapport.
+end note
+
+@enduml

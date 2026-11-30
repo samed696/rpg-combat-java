@@ -1,0 +1,59 @@
+@startuml
+title Sequence - Creation d'un personnage
+
+actor "Joueur humain" as Joueur
+participant "JeuRpgConsole" as Console
+participant "Clavier" as Clavier
+participant "Validateurs" as Validateurs
+participant "FabriquePersonnage" as Fabrique
+participant "Personnage" as Personnage
+participant "Joueur (model)" as JoueurModel
+
+Joueur -> Console : choisir "Créer un personnage"
+
+Console -> Console : lireNom("Nom du personnage : ")
+Console -> Clavier : lireTexte("Nom du personnage : ")
+Clavier --> Console : nomSaisi
+
+Console -> Validateurs : texteObligatoire(nomSaisi)
+Validateurs --> Console : nomValide
+
+Console -> Console : demanderType("Types disponibles :")
+Console -> Clavier : lireEntier("Type de personnage : ", 1, 4)
+Clavier --> Console : numeroType
+Console -> Console : TypePersonnage.values()[numeroType - 1]
+
+Console -> Fabrique : creer(type, nomValide)
+Fabrique -> Personnage : new Guerrier / Mage / Archer / Paladin
+Personnage --> Fabrique : instance
+Fabrique --> Console : personnage
+
+Console -> Console : equiperArmeChoisie(personnage)
+Console -> Clavier : lireEntier("Choix de l'arme : ", 1, 5)
+Clavier --> Console : choixArme
+
+alt choixArme = 1
+  Console -> Console : conserver l'arme actuelle
+else choixArme = 2, 3 ou 4
+  Console -> Personnage : equiperArme(arme predefinie)
+else choixArme = 5
+  Console -> Clavier : lireTexte("Nom de l'arme personnalisee : ")
+  Console -> Clavier : lireEntier("Bonus d'attaque : ", 0, 200)
+  Console -> Clavier : lireEntier("Bonus de defense : ", 0, 200)
+  Console -> Personnage : equiperArme(nouvelleArme)
+end
+
+Console -> JoueurModel : definirPersonnage(personnage)
+
+Console -> Personnage : getStatistiques()
+Personnage --> Console : resume
+
+Console --> Joueur : afficher(resume)
+
+note over Console, Fabrique
+  La fabrique est le seul endroit qui connaît
+  les classes concrètes : le main manipule
+  une référence Personnage (polymorphisme).
+end note
+
+@enduml
